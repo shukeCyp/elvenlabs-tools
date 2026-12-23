@@ -1,0 +1,174 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional tag name for manual run"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS (.dmg)
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pillow
+
+      - name: Generate macOS app icon
+        run: python scripts/make_icons.py build/icons
+
+      - name: Build ElvenLabs Tools.app
+        run: |
+          pyinstaller \
+            --noconfirm \
+            --clean \
+            --windowed \
+            --onedir \
+            --name "ElvenLabs Tools" \
+            --icon build/icons/icon.icns \
+            --osx-bundle-identifier "com.shukecyp.elvenlabs-tools" \
+            --add-data "ui:ui" \
+            --collect-all playwright \
+            --collect-all webview \
+            --hidden-import "objc" \
+            --hidden-import "Foundation" \
+            --hidden-import "AppKit" \
+            --hidden-import "WebKit" \
+            --hidden-import "UniformTypeIdentifiers" \
+            app.py
+
+      - name: Ad-hoc sign .app and package .dmg
+        run: |
+          APP_PATH="dist/ElvenLabs Tools.app"
+          test -d "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          mkdir -p dist/dmg_root
+          cp -R "$APP_PATH" dist/dmg_root/
+          ln -s /Applications dist/dmg_root/Applications
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          DMG_NAME="ElvenLabs-Tools-${VERSION}-macOS-arm64.dmg"
+          hdiutil create \
+            -volname "ElvenLabs Tools" \
+            -srcfolder dist/dmg_root \
+            -ov \
+            -format UDZO \
+            "dist/${DMG_NAME}"
+          ls -lh "dist/${DMG_NAME}"
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pillow
+
+      - name: Generate Windows icon
+        run: python scripts/make_icons.py build/icons
+
+      - name: Build Windows single-file .exe
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "dev" }
+          $exeName = "ElvenLabs-Tools-$version-Windows-x64"
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --windowed `
+            --onefile `
+            --name "$exeName" `
+            --icon "build/icons/icon.ico" `
+            --add-data "ui;ui" `
+            --collect-all playwright `
+            --collect-all webview `
+            --collect-all clr_loader `
+            --collect-all pythonnet `
+            app.py
+          Get-Item "dist\$exeName.exe" | Format-List Name, Length
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: dist/*.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd release-assets
+          sha256sum *.dmg *.exe > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "ElvenLabs Tools ${{ github.ref_name }}"
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## ElvenLabs Tools ${{ github.ref_name }}
+
+            ElevenLabs 网页 Session 号池与局域网共享 TTS 桌面工具（Linear 风格界面）。
+
+            ### 核心特性
+            - **登录自动化 + 纯接口合成**：仅首次 Google 登录启动本机 Chrome/Edge 获取 Firebase 登录态，后续所有 TTS 生成均通过纯 HTTP + Bearer Token 自动刷新与号池轮换完成，无需浏览器。
+            - **Linear 风格 5 视图桌面界面**：主页概览、账号池管理、TTS 生成 Studio（含 `eleven_v3` / `eleven_v4_exp_baseref_pi` / `eleven_multilingual_v2` / `eleven_turbo_v2_5` / `eleven_flash_v2_5` 与全套参数）、API 与文档、设置。
+            - **开箱即用局域网 API**：默认监听 `0.0.0.0:8787`，内置离线交互式 `/docs`、`/openapi.json`，支持原生 `/api/tts`、多角色 `/api/v1/dialogue`、ElevenLabs 兼容及 OpenAI `/v1/audio/speech` 兼容接口，可选内网 API Key 鉴权。
+
+            ### 下载说明
+            - **macOS (Apple Silicon)**：下载 `*.dmg`，拖入「应用程序」。首次打开若提示未签名，右键「打开」或在终端执行 `xattr -cr "/Applications/ElvenLabs Tools.app"`。
+            - **Windows (x64)**：下载 `*.exe` 直接双击运行（默认复用系统 Edge 或 Chrome 进行首次登录）。
+          files: |
+            release-assets/*.dmg
+            release-assets/*.exe
+            release-assets/SHA256SUMS.txt

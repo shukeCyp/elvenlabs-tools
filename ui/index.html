@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ElevenLabs Pool</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='5' fill='%235e6ad2'/%3E%3Crect x='3.5' y='7' width='2.2' height='6' rx='1.1' fill='white' opacity='0.7'/%3E%3Crect x='7.2' y='4' width='2.2' height='12' rx='1.1' fill='white'/%3E%3Crect x='10.8' y='2.8' width='2.2' height='14.4' rx='1.1' fill='white'/%3E%3Crect x='14.4' y='6' width='2.2' height='8' rx='1.1' fill='white' opacity='0.75'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+  <div class="shell" id="appShell">
+    <!-- Left Sidebar Drawer -->
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="sidebar-top">
+        <div class="workspace-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+              <rect x="3" y="7" width="2.2" height="6" rx="1.1" fill="currentColor" opacity="0.65"/>
+              <rect x="7" y="4" width="2.2" height="12" rx="1.1" fill="currentColor"/>
+              <rect x="11" y="2.5" width="2.2" height="15" rx="1.1" fill="currentColor"/>
+              <rect x="15" y="6" width="2.2" height="8" rx="1.1" fill="currentColor" opacity="0.72"/>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-title">ElevenLabs Pool</span>
+            <span class="brand-sub" id="sidebarNetSub">Web Session · LAN</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="btnToggleSidebar" type="button" title="收起/展开侧边栏 (⌘\)">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+            <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-quick">
+        <button class="btn primary full" id="btnSideNewTts" type="button">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M8 3.2v9.6M3.2 8h9.6" stroke-linecap="round"/>
+          </svg>
+          <span>新建语音合成</span>
+        </button>
+      </div>
+
+      <nav class="nav-group" role="tablist" aria-orientation="vertical">
+        <div class="nav-section-label">工作区</div>
+
+        <button class="nav-item active" data-view="overview" type="button">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="5" height="5" rx="1.2"/>
+            <rect x="9" y="2" width="5" height="5" rx="1.2"/>
+            <rect x="2" y="9" width="5" height="5" rx="1.2"/>
+            <rect x="9" y="9" width="5" height="5" rx="1.2"/>
+          </svg>
+          <span class="nav-label">主页概览</span>
+          <span class="nav-kbd">1</span>
+        </button>
+
+        <button class="nav-item" data-view="accounts" type="button">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="6" cy="5.5" r="2.3"/>
+            <path d="M2 13c.4-2.2 2-3.5 4-3.5s3.6 1.3 4 3.5" stroke-linecap="round"/>
+            <circle cx="11.5" cy="6.2" r="1.7"/>
+            <path d="M10.5 9.8c1.5.2 2.8 1.2 3.3 3.2" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">账号池</span>
+          <span class="nav-badge" id="navAccountsBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="tts" type="button">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2.5 8v0M5 5.5v5M7.5 3.5v9M10 5v6M12.5 7v2" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">TTS 生成</span>
+          <span class="nav-kbd">3</span>
+        </button>
+
+        <button class="nav-item" data-view="api" type="button">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5.5 4.5 2.2 8l3.3 3.5M10.5 4.5 13.8 8l-3.3 3.5M9 3.2 7 12.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-label">API 与文档</span>
+          <span class="nav-dot ok" id="navApiDot"></span>
+        </button>
+
+        <button class="nav-item" data-view="settings" type="button">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="2.2"/>
+            <path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">设置</span>
+          <span class="nav-kbd">5</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="server-card" id="serverPill">
+          <div class="server-card-row">
+            <span class="status-pulse"></span>
+            <span id="serverStatus">服务已连接</span>
+          </div>
+          <code class="server-card-url" id="sidebarLanUrl">127.0.0.1:8787</code>
+        </div>
+        <div class="sidebar-links">
+          <a class="side-link" href="/docs" target="_blank" rel="noopener">独立文档 ↗</a>
+          <a class="side-link" href="/openapi.json" target="_blank" rel="noopener">OpenAPI</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+
+    <!-- Right Main Workspace -->
+    <div class="main">
+      <header class="viewbar">
+        <div class="viewbar-left">
+          <button class="icon-btn mobile-only" id="btnMobileMenu" type="button" aria-label="打开菜单">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" stroke-linecap="round"/>
+              <line x1="2.5" y1="8" x2="13.5" y2="8" stroke-linecap="round"/>
+              <line x1="2.5" y1="11.5" x2="13.5" y2="11.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <h1 class="view-title" id="viewTitle">主页概览</h1>
+          <span class="view-subtitle" id="viewSubtitle">账号池与局域网服务实时状态</span>
+        </div>
+        <div class="viewbar-right">
+          <span class="pill-chip" id="autoBadge">自动补登：关</span>
+          <button class="btn small" id="btnTopRefreshAll" type="button">刷新全部</button>
+          <button class="btn small primary" id="btnTopLoginAll" type="button">一键登录全部</button>
+        </div>
+      </header>
+
+      <div id="attention" class="attention hidden">
+        <span class="attention-dot"></span>
+        <div id="attentionText"></div>
+      </div>
+
+      <div class="content-scroll">
+        <!-- ===================== VIEW 1: OVERVIEW ===================== -->
+        <section class="view active" id="view-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">可用账号</div>
+              <div class="kpi-value"><span id="statAvailable">0</span><small id="statTotal">/ 0</small></div>
+              <div class="kpi-foot" id="statAvailableFoot">等待登录</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">总剩余额度</div>
+              <div class="kpi-value" id="statRemaining">—</div>
+              <div class="kpi-bar"><span id="statQuotaBar" style="width:0%"></span></div>
+              <div class="kpi-foot" id="statUsed">已用 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">待处理账号</div>
+              <div class="kpi-value"><span id="statNeeds">0</span><small>个</small></div>
+              <div class="kpi-foot" id="statNeedsFoot">未登录 0 · 待验证 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">合成记录 / 活动任务</div>
+              <div class="kpi-value"><span id="statHistory">0</span><small>条</small></div>
+              <div class="kpi-foot" id="statTasks">活动任务 0</div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2>账号池健康度</h2>
+                  <p id="overviewAccountSub">轮询分发 · 自动刷新 Token</p>
+                </div>
+                <button class="btn tiny ghost" type="button" data-jump="accounts">管理全部 →</button>
+              </div>
+              <div class="compact-list" id="overviewAccountList"></div>
+            </div>
+
+            <div class="overview-side">
+              <div class="surface-card">
+                <div class="card-head">
+                  <div>
+                    <h2>局域网共享接入</h2>
+                    <p id="overviewLanDesc">同局域网设备可直接无浏览器调用</p>
+                  </div>
+                  <button class="btn tiny ghost" type="button" data-jump="api">API 文档 →</button>
+                </div>
+                <div class="kv-stack" id="overviewLanBox"></div>
+              </div>
+
+              <div class="surface-card">
+                <div class="card-head">
+                  <div>
+                    <h2>最近生成</h2>
+                    <p id="overviewHistorySub">点击直接试听</p>
+                  </div>
+                  <button class="btn tiny ghost" type="button" data-jump="tts">去合成 →</button>
+                </div>
+                <div class="compact-list" id="overviewHistoryList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h2>最近动态</h2>
+                <p>登录队列、Token 刷新、额度同步与合成日志</p>
+              </div>
+              <button class="btn tiny ghost" type="button" id="btnOverviewLogs">查看完整日志 →</button>
+            </div>
+            <div class="mini-log-list" id="overviewLogList"></div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 2: ACCOUNTS ===================== -->
+        <section class="view" id="view-accounts">
+          <div class="toolbar">
+            <div class="segmented" id="accountFilterBar">
+              <button class="seg-btn active" data-filter="all" type="button">全部 <span id="cntAll">0</span></button>
+              <button class="seg-btn" data-filter="ok" type="button">可用 <span id="cntOk">0</span></button>
+              <button class="seg-btn" data-filter="needs" type="button">待登录/验证 <span id="cntNeeds">0</span></button>
+              <button class="seg-btn" data-filter="exhausted" type="button">耗尽/冷却 <span id="cntExh">0</span></button>
+            </div>
+            <div class="toolbar-right">
+              <input id="accountSearch" class="input compact-input" type="search" placeholder="筛选邮箱或标签…" autocomplete="off">
+              <button class="btn small" id="btnToggleImport" type="button">＋ 导入账号</button>
+            </div>
+          </div>
+
+          <div class="surface-card import-drawer hidden" id="importDrawer">
+            <div class="card-head">
+              <div>
+                <h2>批量导入 Google 账号</h2>
+                <p>每行一个：<code>邮箱----密码</code>（也支持 Tab、逗号或冒号分隔，已存在邮箱自动跳过）</p>
+              </div>
+              <button class="btn tiny ghost" id="btnCloseImport" type="button">收起</button>
+            </div>
+            <textarea id="importText" class="input textarea import-textarea" spellcheck="false" placeholder="user1@example.com----password1&#10;user2@example.com----password2"></textarea>
+            <div class="row-actions">
+              <button class="btn small primary" id="btnImport" type="button">确认导入</button>
+              <span class="hint">导入后点击「登录」或右上角「一键登录全部」获取 Firebase 登录态</span>
+            </div>
+          </div>
+
+          <div class="surface-card table-card">
+            <div class="table-head">
+              <span>账号</span>
+              <span>状态</span>
+              <span>字符额度</span>
+              <span>Token / 更新</span>
+              <span class="align-right">操作</span>
+            </div>
+            <div class="account-rows" id="accountList"></div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 3: TTS STUDIO ===================== -->
+        <section class="view" id="view-tts">
+          <div class="studio-layout">
+            <div class="studio-main">
+              <div class="surface-card editor-card">
+                <div class="card-head">
+                  <div>
+                    <h2>文本输入</h2>
+                    <p id="ttsVoiceSummary">未选择音色</p>
+                  </div>
+                  <div class="editor-head-right">
+                    <span class="mono-muted" id="charCount">0 / 5000</span>
+                    <button class="btn tiny ghost" id="btnSample" type="button">填入示例</button>
+                    <button class="btn tiny ghost" id="btnCopyCurrentCurl" type="button">复制 curl</button>
+                  </div>
+                </div>
+                <textarea id="ttsText" class="input studio-textarea" maxlength="5000" placeholder="输入要合成的文本… 支持 ⌘+Enter 快捷生成"></textarea>
+                <div class="editor-foot">
+                  <span class="hint" id="modeHint">纯 HTTP Token 接口调用，不启动浏览器</span>
+                  <button class="btn primary" id="btnGenerate" type="button">生成语音</button>
+                </div>
+              </div>
+
+              <div class="surface-card audio-card hidden" id="audioArea">
+                <div class="audio-row">
+                  <audio id="audioPlayer" controls hidden></audio>
+                  <a id="downloadLink" class="btn small hidden" download>下载 MP3</a>
+                </div>
+                <div id="generationMeta" class="generation-meta"></div>
+              </div>
+
+              <div class="surface-card">
+                <div class="card-head">
+                  <div>
+                    <h2>最近生成记录</h2>
+                    <p id="historyCount">暂无记录</p>
+                  </div>
+                </div>
+                <div class="history-list" id="historyList"></div>
+              </div>
+            </div>
+
+            <!-- Right Inspector Panel -->
+            <aside class="surface-card inspector">
+              <div class="inspector-section">
+                <div class="inspector-head">
+                  <span>音色 (Voice)</span>
+                  <button class="link-btn" id="btnReloadVoices" type="button">刷新音色</button>
+                </div>
+                <input id="voiceSearch" class="input compact-input" type="search" placeholder="搜索名称 / voice_id…" autocomplete="off">
+                <select id="voiceSelect" class="input select voice-listbox" size="6"></select>
+                <div class="hint" id="voiceMeta">—</div>
+              </div>
+
+              <div class="inspector-section">
+                <div class="inspector-head"><span>模型与通道</span></div>
+                <div class="field">
+                  <label for="modelSelect">模型 (model_id)</label>
+                  <select id="modelSelect" class="input select"></select>
+                </div>
+                <div class="field">
+                  <label for="endpointMode">生成通道 (endpoint_mode)</label>
+                  <select id="endpointMode" class="input select">
+                    <option value="auto">auto（自动分流，推荐）</option>
+                    <option value="web">web（text-to-dialogue/stream）</option>
+                    <option value="classic">classic（text-to-speech）</option>
+                  </select>
+                </div>
+                <div class="two-col">
+                  <div class="field">
+                    <label for="outputFormat">输出格式</label>
+                    <select id="outputFormat" class="input select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="languageCode">语言</label>
+                    <select id="languageCode" class="input select"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="inspector-section">
+                <div class="inspector-head"><span>语音参数</span></div>
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="stability">稳定度 stability</label>
+                    <span class="mono-muted" id="stabilityVal">0.50</span>
+                  </div>
+                  <input id="stability" class="range" type="range" min="0" max="1" step="0.05" value="0.5">
+                </div>
+                <div class="slider-field" id="wrapSimilarity">
+                  <div class="slider-head">
+                    <label for="similarityBoost">相似度 similarity_boost</label>
+                    <span class="mono-muted" id="similarityVal">0.75</span>
+                  </div>
+                  <input id="similarityBoost" class="range" type="range" min="0" max="1" step="0.05" value="0.75">
+                </div>
+                <div id="classicParamRow">
+                  <div class="slider-field">
+                    <div class="slider-head">
+                      <label for="styleSlider">风格夸张度 style</label>
+                      <span class="mono-muted" id="styleVal">0.00</span>
+                    </div>
+                    <input id="styleSlider" class="range" type="range" min="0" max="1" step="0.05" value="0">
+                  </div>
+                  <div class="slider-field">
+                    <div class="slider-head">
+                      <label for="speedSlider">语速 speed</label>
+                      <span class="mono-muted" id="speedVal">1.00x</span>
+                    </div>
+                    <input id="speedSlider" class="range" type="range" min="0.7" max="1.2" step="0.05" value="1">
+                  </div>
+                </div>
+                <label class="check-row" for="useSpeakerBoost">
+                  <input type="checkbox" id="useSpeakerBoost" checked>
+                  <span>说话人清晰度增强 (use_speaker_boost)</span>
+                </label>
+              </div>
+
+              <div class="inspector-section">
+                <div class="inspector-head"><span>号池路由</span></div>
+                <div class="field">
+                  <label for="ttsAccount">优先账号</label>
+                  <select id="ttsAccount" class="input select">
+                    <option value="">自动轮换（推荐）</option>
+                  </select>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: API STATUS & DOCS ===================== -->
+        <section class="view" id="view-api">
+          <div class="toolbar">
+            <div class="segmented" id="apiSubTabs">
+              <button class="seg-btn active" data-subtab="docs" type="button">接口文档与示例</button>
+              <button class="seg-btn" data-subtab="upstream" type="button">上游接口与抓包</button>
+              <button class="seg-btn" data-subtab="logs" type="button">实时运行日志</button>
+            </div>
+            <div class="toolbar-right">
+              <a class="btn small" href="/openapi.json" target="_blank" rel="noopener">OpenAPI JSON</a>
+              <a class="btn small primary" href="/docs" target="_blank" rel="noopener">独立在线调试页 ↗</a>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Docs -->
+          <div class="subpanel active" id="subtab-docs">
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2>内网服务状态与接入地址</h2>
+                  <p id="lanShareDesc">局域网内其他电脑直接通过以下地址调用，无需浏览器</p>
+                </div>
+                <span class="pill-chip" id="apiAuthBadge">内网免鉴权</span>
+              </div>
+              <div class="lan-grid" id="lanUrlList"></div>
+            </div>
+
+            <div class="api-docs-grid">
+              <div class="surface-card">
+                <div class="card-head">
+                  <div>
+                    <h2>对外 API 路由表</h2>
+                    <p>支持原生接口、多角色对话、ElevenLabs 兼容与 OpenAI 兼容</p>
+                  </div>
+                </div>
+                <div class="route-list">
+                  <div class="route-item"><span class="m-badge post">POST</span><code>/api/tts</code><span>主语音合成接口（支持 audio 流与 json 返回）</span></div>
+                  <div class="route-item"><span class="m-badge post">POST</span><code>/api/v1/tts</code><span>/api/tts 版本化别名</span></div>
+                  <div class="route-item"><span class="m-badge post">POST</span><code>/api/v1/dialogue</code><span>多角色对话合成（inputs 数组）</span></div>
+                  <div class="route-item"><span class="m-badge post">POST</span><code>/v1/text-to-speech/{voice_id}</code><span>ElevenLabs 官方兼容接口</span></div>
+                  <div class="route-item"><span class="m-badge post">POST</span><code>/v1/audio/speech</code><span>OpenAI TTS SDK 兼容接口</span></div>
+                  <div class="route-item"><span class="m-badge get">GET</span><code>/api/voices</code><span>获取音色 ID 与名称列表</span></div>
+                  <div class="route-item"><span class="m-badge get">GET</span><code>/api/models</code><span>获取模型、格式与语言枚举</span></div>
+                  <div class="route-item"><span class="m-badge get">GET</span><code>/api/pool/status</code><span>查询可用账号数与总剩余额度</span></div>
+                  <div class="route-item"><span class="m-badge get">GET</span><code>/api/history</code><span>最近合成历史与下载 URL</span></div>
+                </div>
+              </div>
+
+              <div class="surface-card">
+                <div class="card-head">
+                  <div>
+                    <h2>快速调用代码（自动填充当前内网 IP）</h2>
+                    <p>直接复制到其他内网电脑运行</p>
+                  </div>
+                  <button class="btn tiny" id="btnCopyDocCode" type="button">复制代码</button>
+                </div>
+                <div class="segmented small-seg" id="docCodeTabs">
+                  <button class="seg-btn active" data-lang="curl" type="button">curl</button>
+                  <button class="seg-btn" data-lang="python" type="button">Python</button>
+                  <button class="seg-btn" data-lang="js" type="button">JS / Node</button>
+                  <button class="seg-btn" data-lang="openai" type="button">OpenAI SDK</button>
+                  <button class="seg-btn" data-lang="dialogue" type="button">多角色对话</button>
+                </div>
+                <pre class="code-block tall" id="docCodeSample"></pre>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2>POST /api/tts 完整参数说明</h2>
+                  <p>已过滤免费账号不支持的字段，所有参数均经真机接口校验</p>
+                </div>
+              </div>
+              <div class="doc-table-wrap">
+                <table class="doc-table">
+                  <thead>
+                    <tr><th>参数名</th><th>类型 / 默认值</th><th>生效范围</th><th>说明</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>text</code></td><td>string · 必填*</td><td>全部</td><td>合成文本（1–5000 字符）；传入 <code>inputs</code> 数组时可省略</td></tr>
+                    <tr><td><code>voice_id</code></td><td>string · 必填*</td><td>全部</td><td>音色 ID（如 <code>pNInz6obpgDQGcFmaJgB</code>）或音色名称（如 <code>Adam</code>、<code>Rachel</code>）</td></tr>
+                    <tr><td><code>model_id</code></td><td>string · <code>eleven_v3</code></td><td>全部</td><td><code>eleven_v3</code> / <code>eleven_v4_exp_baseref_pi</code> / <code>eleven_multilingual_v2</code> / <code>eleven_turbo_v2_5</code> / <code>eleven_flash_v2_5</code></td></tr>
+                    <tr><td><code>endpoint_mode</code></td><td>string · <code>auto</code></td><td>全部</td><td><code>auto</code>（v3/v4 走网页流式，其余走经典）/ <code>web</code> / <code>classic</code></td></tr>
+                    <tr><td><code>output_format</code></td><td>string · <code>mp3_44100_128</code></td><td>全部</td><td><code>mp3_44100_128</code> / <code>mp3_44100_64</code> / <code>mp3_22050_32</code> / <code>pcm_16000</code> / <code>ulaw_8000</code></td></tr>
+                    <tr><td><code>language_code</code></td><td>string · 自动</td><td>全部</td><td>可选 ISO 639-1 语言代码：<code>zh</code> / <code>en</code> / <code>ja</code> / <code>ko</code> 等</td></tr>
+                    <tr><td><code>stability</code></td><td>float · <code>0.50</code></td><td>全部</td><td>稳定度 <code>0.0 ~ 1.0</code>，越低情绪变化越强，越高越平稳</td></tr>
+                    <tr><td><code>similarity_boost</code></td><td>float · <code>0.75</code></td><td>v4 &amp; 经典</td><td>音色相似度 <code>0.0 ~ 1.0</code></td></tr>
+                    <tr><td><code>style</code></td><td>float · <code>0.00</code></td><td>经典模型</td><td>风格夸张度 <code>0.0 ~ 1.0</code></td></tr>
+                    <tr><td><code>speed</code></td><td>float · <code>1.00</code></td><td>经典模型</td><td>语速倍率 <code>0.70 ~ 1.20</code></td></tr>
+                    <tr><td><code>use_speaker_boost</code></td><td>bool · <code>true</code></td><td>经典模型</td><td>说话人清晰度增强</td></tr>
+                    <tr><td><code>account_id</code></td><td>string · 自动轮换</td><td>全部</td><td>可选，指定优先扣费账号 ID；失败仍自动轮换</td></tr>
+                    <tr><td><code>response_format</code></td><td>string · <code>audio</code></td><td>全部</td><td><code>audio</code> 返回二进制流（带 <code>X-Account-Id</code> 等响应头）；<code>json</code> 返回 <code>download_url</code> + <code>audio_base64</code></td></tr>
+                    <tr><td><code>inputs</code></td><td>array · 可选</td><td>网页流式</td><td>多角色对话数组：<code>[{"text":"...","voice_id":"..."}]</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Upstream & Sniff -->
+          <div class="subpanel" id="subtab-upstream">
+            <div class="surface-card sniff-banner">
+              <div>
+                <h2>抓取网页真实上游接口</h2>
+                <p>会打开已登录的 Chrome 进入 Speech Synthesis，点一次 Generate 即可自动记录最新的上游 URL、请求头与请求体。</p>
+              </div>
+              <div class="sniff-controls">
+                <select id="sniffAccount" class="input select compact-input"></select>
+                <button class="btn small primary" id="btnSniff" type="button">打开浏览器抓包</button>
+              </div>
+            </div>
+            <div class="endpoint-cards" id="endpointCards"></div>
+          </div>
+
+          <!-- Sub-panel: Live Logs -->
+          <div class="subpanel" id="subtab-logs">
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2>实时运行日志</h2>
+                  <p>同步终端输出的登录、Token 刷新、额度同步与合成日志</p>
+                </div>
+                <div class="toolbar-right">
+                  <div class="segmented small-seg" id="logLevelFilter">
+                    <button class="seg-btn active" data-level="all" type="button">全部</button>
+                    <button class="seg-btn" data-level="info" type="button">INFO</button>
+                    <button class="seg-btn" data-level="warn" type="button">WARN</button>
+                    <button class="seg-btn" data-level="error" type="button">ERROR</button>
+                  </div>
+                  <button class="btn tiny ghost" id="btnClearLogView" type="button">清空视图</button>
+                </div>
+              </div>
+              <div id="logView" class="log-view" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: SETTINGS ===================== -->
+        <section class="view" id="view-settings">
+          <div class="settings-wrap">
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2>局域网访问与安全</h2>
+                  <p>控制同局域网其他电脑调用本机 API 时的鉴权策略</p>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <b>内网 API Key（可选）</b>
+                  <small>留空表示局域网免鉴权；填写后本机桌面界面不受影响，非本机请求需携带 <code>X-API-Key</code> 或 <code>Authorization: Bearer</code>。</small>
+                </div>
+                <div class="apikey-controls">
+                  <input class="input" id="cfgApiKey" type="text" placeholder="留空则免鉴权" autocomplete="off">
+                  <button class="btn small" id="btnGenApiKey" type="button">随机生成</button>
+                  <button class="btn small ghost" id="btnClearApiKey" type="button">清空</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2>浏览器与登录自动化</h2>
+                  <p>仅账号首次登录或失效重登时使用浏览器，平时语音合成不启动浏览器</p>
+                </div>
+              </div>
+              <label class="setting-toggle">
+                <span class="setting-info">
+                  <b>自动补登</b>
+                  <small>账号登录态失效后自动排队重登（带 5 分钟重试间隔）。</small>
+                </span>
+                <input type="checkbox" class="switch" id="cfgAutoRelogin">
+              </label>
+              <label class="setting-toggle">
+                <span class="setting-info">
+                  <b>无头登录</b>
+                  <small>关闭时弹出可见 Chrome，遇到 Google 验证码可人工接管；无头模式更容易触发验证。</small>
+                </span>
+                <input type="checkbox" class="switch" id="cfgHeadless">
+              </label>
+              <div class="setting-grid">
+                <label class="field">
+                  <span>人工验证等待（秒）</span>
+                  <input class="input" id="cfgHumanTimeout" type="number" min="30" max="900" step="10">
+                </label>
+                <label class="field">
+                  <span>整体登录超时（秒）</span>
+                  <input class="input" id="cfgOverallTimeout" type="number" min="60" max="1200" step="30">
+                </label>
+                <label class="field">
+                  <span>抓包监听时长（秒）</span>
+                  <input class="input" id="cfgCaptureDuration" type="number" min="15" max="600" step="5">
+                </label>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2>号池调度与合成超时</h2>
+                  <p>后台额度轮询周期与单次长文本合成超时配置</p>
+                </div>
+              </div>
+              <div class="setting-grid">
+                <label class="field">
+                  <span>额度自动刷新间隔（秒）</span>
+                  <input class="input" id="cfgCreditRefresh" type="number" min="120" max="86400" step="60">
+                </label>
+                <label class="field">
+                  <span>生成请求超时（秒）</span>
+                  <input class="input" id="cfgTtsTimeout" type="number" min="30" max="600" step="10">
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-footer-bar">
+              <span class="hint" id="settingsHint">修改后点击保存生效</span>
+              <button class="btn primary" id="btnSaveSettings" type="button">保存设置</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/ui/app.js"></script>
+</body>
+</html>

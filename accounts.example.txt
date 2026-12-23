@@ -1,0 +1,4 @@
+# 每行一个账号，格式：邮箱----密码（也支持 Tab、逗号或冒号分隔）
+# 将本文件复制为 accounts.txt，或在应用「账号池 -> 导入账号」中直接粘贴。
+# example1@gmail.com----your_password_1
+# example2@gmail.com----your_password_2
